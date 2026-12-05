@@ -116,7 +116,7 @@ button, input { font: inherit; color: inherit; }
 
 .recs { list-style: none; padding: 0; margin: 0; counter-reset: rec; }
 .card {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px;
+  display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px;
   padding: 14px 0 14px 36px; border-top: 1px solid var(--line); position: relative;
   counter-increment: rec;
 }
@@ -124,12 +124,26 @@ button, input { font: inherit; color: inherit; }
   content: counter(rec); position: absolute; left: 0; top: 14px; width: 24px; text-align: right;
   font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums;
 }
+.poster { width: 62px; height: 93px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.poster img[hidden] { display: none; }
 .card h3 { font-size: 16px; }
 .card .year { font-weight: 400; color: var(--ink-3); }
 .card .aka { margin: 0; font-size: 13px; color: var(--ink-3); font-style: italic; }
 .card .meta { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
 .card .reason { margin: 6px 0 0; font-size: 14px; }
 .card .reason::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: middle; }
+.card .overview {
+  margin: 6px 0 0; font-size: 13px; color: var(--ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.card .watch { margin: 4px 0 0; font-size: 13px; font-weight: 600; }
+.card .overview[hidden], .card .watch[hidden] { display: none; }
+@media (max-width: 480px) {
+  .card { grid-template-columns: 62px minmax(0, 1fr); }
+  .card .card-actions { grid-column: 1 / -1; flex-direction: row; }
+  .card .card-actions > * { flex: 1; }
+}
 .card-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .ext, .seen {
   display: inline-flex; align-items: center; justify-content: center; min-height: 36px;

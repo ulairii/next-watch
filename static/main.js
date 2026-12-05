@@ -190,6 +190,7 @@ async function fetchRecommendations() {
     $('#mode').innerHTML = MODE_TEXT[data.mode](data.n_ratings);
     $('#recs').replaceChildren(...data.items.map(recCard));
     updateJump();
+    fillDetails(data.items.map((m) => m.movieId));
     $('#empty').hidden = data.items.length > 0;
     if (!data.items.length) $('#empty').textContent = 'No matches left. Turn off "Only my genres" or choose another genre.';
   } catch (err) {
@@ -201,6 +202,7 @@ async function fetchRecommendations() {
 
 function recCard(m) {
   const card = $('#rec-card').content.firstElementChild.cloneNode(true);
+  card.dataset.id = m.movieId;
   card.querySelector('.title').textContent = m.title;
   card.querySelector('.year').textContent = m.year ? `(${m.year})` : '';
   const aka = card.querySelector('.aka');
@@ -221,6 +223,47 @@ function recCard(m) {
     refreshRecommendations();
   });
   return card;
+}
+
+// Plot summary, runtime, poster, and streaming services arrive after the list, so the list never waits.
+function runtimeText(minutes) {
+  const h = Math.floor(minutes / 60);
+  return h ? `${h}h ${String(minutes % 60).padStart(2, '0')}m` : `${minutes}m`;
+}
+
+async function fillDetails(ids) {
+  if (!ids.length) return;
+  let data;
+  try { data = await api(`/api/details?ids=${ids.join(',')}`); } catch (err) { return; }
+  if (data.fetched) {
+    $('#tmdb-date').textContent = new Date(`${data.fetched}T00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    $('#tmdb-note').hidden = false;
+  }
+  for (const card of $('#recs').children) {
+    const d = data.movies[card.dataset.id];
+    if (!d) continue;
+    if (d.poster) {
+      const img = card.querySelector('.poster img');
+      img.src = `https://image.tmdb.org/t/p/w154${d.poster}`;
+      img.hidden = false;
+    }
+    if (d.runtime) {
+      const meta = card.querySelector('.meta');
+      const [genres, ...rest] = meta.textContent.split(' · ');
+      meta.textContent = [genres, runtimeText(d.runtime), ...rest].join(' · ');
+    }
+    if (d.overview) {
+      const p = card.querySelector('.overview');
+      p.textContent = d.overview;
+      p.hidden = false;
+    }
+    const watch = d.stream.length ? `Streaming on ${d.stream.join(', ')}` : d.rent ? 'Available to rent or buy online' : '';
+    if (watch) {
+      const p = card.querySelector('.watch');
+      p.textContent = watch;
+      p.hidden = false;
+    }
+  }
 }
 
 $('#genre-filter').addEventListener('change', refreshRecommendations);

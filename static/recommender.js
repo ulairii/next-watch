@@ -248,7 +248,8 @@
   }
 
   // Same paths and JSON as app/app.py; errors reject like a failed fetch.
-  function makeApi(ready) {
+  function makeApi(ready, loadDetails = async () => ({ movies: {} })) {
+    let details;                               // model/tmdb.json, fetched on first use
     return async (path, opts = {}) => {
       const rec = await ready;
       const url = new URL(path, 'http://local/');
@@ -259,6 +260,13 @@
         case '/api/rate-candidates':
           return { movies: rec.rateCandidates(arg('genres').split(',').filter(Boolean), 15, intList(arg('exclude').split(','))) };
         case '/api/search': return { movies: rec.search(arg('q')) };
+        case '/api/details': {
+          details = details || loadDetails();
+          const { movies, ...meta } = await details;
+          const found = {};
+          for (const id of intList(arg('ids').split(','))) if (movies[id]) found[id] = movies[id];
+          return { ...meta, movies: found };
+        }
         case '/api/recommend': {
           let body;
           try { body = JSON.parse(opts.body); } catch (e) { body = null; }
@@ -279,10 +287,10 @@
     module.exports = { Recommender, makeApi };
   } else {
     const base = new URL('model/', document.baseURI);
-    const ready = Recommender.load((name, kind) => fetch(new URL(name, base)).then((r) => {
+    const get = (name, kind) => fetch(new URL(name, base)).then((r) => {
       if (!r.ok) throw new Error(`${name} returned ${r.status}`);
       return kind === 'json' ? r.json() : r.arrayBuffer();
-    }));
-    root.localApi = makeApi(ready);
+    });
+    root.localApi = makeApi(Recommender.load(get), () => get('tmdb.json', 'json'));
   }
 })(typeof window !== 'undefined' ? window : globalThis);

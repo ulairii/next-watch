@@ -54,6 +54,7 @@
 
   <footer class="wrap foot">
     Ratings and genres stay in this browser tab and are cleared when you close it. Data: MovieLens (GroupLens), 9,741 movies released up to 2018 and rated by 610 users. "Details" opens The Movie Database (TMDB); "IMDb" opens IMDb.
+    <span id="tmdb-note" hidden>Plot summaries, runtimes, and posters are from TMDB; streaming services are for the United States as of <span id="tmdb-date"></span>, from JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
   </footer>
 
   <template id="rate-row">
@@ -66,11 +67,14 @@
 
   <template id="rec-card">
     <li class="card">
+      <div class="poster"><img alt="" loading="lazy" hidden></div>
       <div class="card-main">
         <h3><span class="title"></span> <span class="year"></span></h3>
         <p class="aka"></p>
         <p class="meta"></p>
         <p class="reason"></p>
+        <p class="overview" hidden></p>
+        <p class="watch" hidden></p>
       </div>
       <div class="card-actions">
         <a class="ext tmdb" target="_blank" rel="noopener">Details</a>

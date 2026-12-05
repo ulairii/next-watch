@@ -13,6 +13,7 @@ without retraining. The site uses a genre blend with no ratings, a cold-start bl
 ratings, and the full hybrid from 15 ratings.
 
 - `model/`: exported model files (movie table, genre vectors, item neighbors, SVD factors)
+- `model/tmdb.json`: plot summaries, runtimes, poster paths, and US streaming services, fetched once from TMDB
 - `static/recommender.js`: scoring in the browser
 - `static/main.js`, `static/style.css`, `index.html`: the interface
 
@@ -25,3 +26,6 @@ Minnesota or GroupLens is implied.
 
 F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context.
 ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4: 19:1-19:19. https://doi.org/10.1145/2827872
+
+Plot summaries, runtimes, and posters come from The Movie Database (TMDB), and streaming availability
+from JustWatch through TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
